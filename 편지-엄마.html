@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>편지 to 엄마</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Nanum+Myeongjo&display=swap"
+    rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Nanum Myeongjo', serif;
+      margin: 0;
+      background: #f5c0d0;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .phone-wrapper {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── 배경 ── */
+    .bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://i.ibb.co/gMqLGMCb/i-Phone-16-50.png');
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ── SCREEN 1: 닫힌 봉투 ── */
+    #screen-1 {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    #screen-1 .hint {
+      font-family: 'Nanum Pen Script', cursive;
+      font-size: 22px;
+      color: #fff;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+      letter-spacing: 1px;
+    }
+
+    #screen-1 .envelope-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      width: 74vw;
+      max-width: 290px;
+      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.18));
+      transition: transform 0.18s ease, filter 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #screen-1 .envelope-btn:active {
+      transform: scale(0.95);
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.22));
+    }
+
+    #screen-1 .envelope-btn img {
+      width: 100%;
+      display: block;
+    }
+
+    /* ── SCREEN 2: 열린 봉투 ── */
+    #screen-2 {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+
+      padding: 0 20px 40px;
+
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    #screen-2.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .open-envelope-img {
+      width: 70%;
+      max-width: 280px;
+      display: block;
+      margin: 0 auto 36px;
+      filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.18));
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .btn-confirm {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(8px);
+      border: none;
+      border-radius: 50px;
+      padding: 16px 0;
+      width: 84%;
+      font-family: 'Nanum Myeongjo', serif;
+      font-size: 18px;
+      color: #333;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      transition: background 0.2s, transform 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-confirm:active {
+      transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    /* ── SCREEN 3: 편지지 ── */
+    #screen-3 {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 20px;
+      transform: translateY(100%);
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #screen-3.visible {
+      transform: translateY(0);
+    }
+
+    .letter-card {
+      width: 100%;
+      height: 100%;
+      max-width: 390px;
+      padding: 22px 20px 18px;
+      background: #fffdf0;
+      border-radius: 16px;
+      overflow-y: auto;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+      position: relative;
+      text-align: left;
+      /* 편지지 줄 배경 */
+      background-image:
+        repeating-linear-gradient(to bottom,
+          transparent,
+          transparent 35px,
+          #f0c060 35px,
+          #f0c060 36px);
+      background-size: 100% 36px;
+      background-position: 0 52px;
+    }
+
+    .letter-to {
+      font-family: 'Nanum Pen Script', cursive;
+      font-size: 22px;
+      color: #333;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+    }
+
+    .letter-body {
+      font-family: 'Nanum Pen Script', cursive;
+      font-size: 25px;
+      line-height: 36px;
+      color: #2b2b2b;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      text-align: left;
+      display:block;
+      width:100%;
+    }
+
+    .letter-from {
+      font-family: 'Nanum Pen Script', cursive;
+      font-size: 20px;
+      color: #444;
+      text-align: right;
+      margin-top: 28px;
+      margin-bottom: 12px;
+      width: 100%;
+    }
+
+    .btn-done {
+      margin-top: 20px;
+      background: rgba(255, 182, 193, 0.85);
+      backdrop-filter: blur(8px);
+      border: none;
+      border-radius: 50px;
+      padding: 16px 0;
+      width: 84%;
+      font-family: 'Nanum Myeongjo', serif;
+      font-size: 18px;
+      color: #333;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      transition: background 0.2s, transform 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+    }
+
+    .btn-done:active {
+      transform: scale(0.97);
+    }
+
+    /* 페이드 오버레이 */
+    #overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0);
+      z-index: 5;
+      pointer-events: none;
+      transition: background 0.5s;
+    }
+
+    #overlay.dim {
+      background: rgba(0, 0, 0, 0.35);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="bg"></div>
+  <div id="overlay"></div>
+
+  <div class="phone-wrapper">
+
+    <!-- SCREEN 1: 닫힌 봉투 -->
+    <div id="screen-1">
+      <p class="hint">편지를 눌러주세요</p>
+      <button class="envelope-btn" id="btn-open" aria-label="편지 열기">
+        <img src="https://i.ibb.co/Kxp8H4rv/Envelope.png" alt="편지 봉투" />
+      </button>
+    </div>
+
+    <!-- SCREEN 2: 열린 봉투 -->
+    <div id="screen-2">
+      <img class="open-envelope-img" src="https://i.ibb.co/bgSmVnwT/Open-envelope-with-a-letter.png" alt="열린 편지 봉투" />
+      <button class="btn-confirm" id="btn-read">편지 확인하기</button>
+    </div>
+
+    <!-- SCREEN 3: 편지지 -->
+    <div id="screen-3">
+      <div class="letter-card">
+        <div class="letter-to">To. 엄마</div>
+        <!-- ✏️ 편지 내용을 아래에서 수정하세요 -->
+        <div class="letter-body">엄마~~ 별이예요.
+편지가 잘 도착했길 바라요. 어버이날을 맞아 마음 전하고 싶어서 몇 자 적어봐요. 사실 저번 주 집에 갔을 때 마음을 전했어야 했는데 생각이 짧았네요. 그래서 올해는 새로운 방식으로 이렇게 편지 보내요. 어때요?? 학교에서 배운거에요 ㅎㅎ.
+
+요즘 제가 너무 바쁘게 지내다 보니 집도 자주 못 가고 연락도 정신없이 할 때가 많죠… 그래도 나름 제 자리에서 1인분 해보겠다고 영차영차 살아가고 있으니 조금만 이해해주세요. 맨날 담이 안부만 물어보는 것 같지만 사실 엄마도 엄청 보고 싶어요. 사실 가끔 갤러리에 찍어놓은 엄마아빠사진을 보고 눈물을 훔칠 때도 있어요... 
+
+요엄마랑 자주 전화해서 참 좋아요. 엄마가 새로 심은 식물 이야기 해주는 것도 좋고, 집에서 있었던 사소한 이야기들 듣는 것도 좋아요. 담이 얘기, 이웃들 얘기, 오늘 뭐 했는지 그런 별거 아닌 이야기들까지도 괜히 마음이 편안해져요. 
+근데 이제는 제가 엄마한테 잔소리를 더 많이 하게 되네요… 쩝. 미안해요 ㅎㅎ. 그래도 엄마 상처 주려고 그러는 거 아니라는 건 알죠? 그냥 걱정돼서 그래요. 내가 항상 엄마 옆에 있어줄 수 없으니까 더 이것저것 말하게 되는 것 같아요.
+
+엄마 앞에서는 저는 아직도 애기인가 봐요. 다 큰 척하고 살아도 결국 엄마 목소리 들으면 다시 애처럼 돌아갑니다 ㅎㅎ. 아직은 엄마 품에서 완전히 못 벗어나겠어요.
+엄마는 항상 제 걱정 먼저 하고, 제 생각부터 하지만… 사실 나한테 제일 소중한 사람은 엄마예요. 그러니까 엄마도 이제는 엄마 자신을 제일 먼저 생각해줘요. 엄마는 소중한 사람이니까. 우리 집 여왕님이자 여신님이잖혀 ㅎㅎ.
+
+항상 고맙고 사랑해요.
+몸 건강 잘 챙기고, 오래오래 내 엄마 해주세요.
+어버이날 축하해요.</div>
+        <!-- ✏️ 보내는 사람 이름을 아래에서 수정하세요 -->
+        <div class="letter-from">변함없이 엄마를 사랑할 별이가</div>
+      </div>
+      <button class="btn-done" id="btn-done">다 읽었어요</button>
+    </div>
+
+  </div>
+
+  <script>
+    const s1 = document.getElementById('screen-1');
+    const s2 = document.getElementById('screen-2');
+    const s3 = document.getElementById('screen-3');
+    const overlay = document.getElementById('overlay');
+
+    // 봉투 클릭 → 열린 봉투 화면
+    document.getElementById('btn-open').addEventListener('click', () => {
+      overlay.classList.add('dim');
+      s2.classList.add('visible');
+    });
+
+    // 편지 확인하기 → 편지지 화면
+    document.getElementById('btn-read').addEventListener('click', () => {
+      s3.classList.add('visible');
+    });
+
+    // 다 읽었어요 → 처음으로
+    document.getElementById('btn-done').addEventListener('click', () => {
+      s3.classList.remove('visible');
+      setTimeout(() => {
+        s2.classList.remove('visible');
+        overlay.classList.remove('dim');
+      }, 300);
+    });
+  </script>
+
+</body>
+
+</html>
